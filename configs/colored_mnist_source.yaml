@@ -1,0 +1,31 @@
+seed: 0
+
+paths:
+  data_root: data
+  checkpoint_root: outputs/checkpoints
+
+dataset:
+  name: colored_mnist
+  pretrained: false
+  colored_mnist:
+    train_correlation: 0.9
+    val_correlation: 0.8
+    test_correlation_a: 0.9
+    test_correlation_b: 0.1
+    label_noise: 0.25
+    color_noise: 0.02
+    seed: 0
+
+training:
+  epochs: 8
+  batch_size: 256
+  eval_batch_size: 512
+  num_workers: 2
+  amp: true
+  scheduler: cosine
+  fisher_batches: 8
+
+optimizer:
+  name: adamw
+  lr: 0.001
+  weight_decay: 0.0001

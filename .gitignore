@@ -1,0 +1,42 @@
+# Data and third-party assets
+data/**
+!data/README.md
+external/**
+!external/README.md
+external_refs/
+
+# Large run artifacts kept local only
+outputs/checkpoints/
+outputs/raw/
+outputs/logs/
+
+# Python caches
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# LaTeX auxiliary files
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/build/
+paper/reference_template_assets/
+paper/main.pdf
+paper/supplement.pdf
+paper/releases/*
+!paper/releases/
+!paper/releases/main.pdf
+!paper/releases/supplement.pdf
+
+# Root-level reference PDFs used during writing
+/*.pdf
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+
+# Internal/archive docs not needed in the public repository
+README_USE_ORDER.md
+docs/archive/

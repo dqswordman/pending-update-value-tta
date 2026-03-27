@@ -1,0 +1,9 @@
+best_val_accuracy,checkpoint_path,dataset,peak_memory_mb,runtime_sec,seed,test_accuracy,test_error,dataset_label
+0.9545980772134696,C:\Users\Du\Downloads\neurips_tta_project_skeleton\neurips_tta_project_skeleton\outputs\checkpoints\celeba\seed0\best.pt,celeba,3124.2490234375,403.37353110313416,0,0.9608756637611462,0.03912433623885381,CelebA
+0.8408,C:\Users\Du\Downloads\neurips_tta_project_skeleton\neurips_tta_project_skeleton\outputs\checkpoints\cifar10\seed0\best.pt,cifar10,2776.8330078125,80.56378293037415,0,0.8311,0.16890000000000005,CIFAR-10
+0.8506,C:\Users\Du\Downloads\neurips_tta_project_skeleton\neurips_tta_project_skeleton\outputs\checkpoints\cifar10\seed1\best.pt,cifar10,2776.8330078125,78.7224371433258,1,0.8458,0.1542,CIFAR-10
+0.8166,C:\Users\Du\Downloads\neurips_tta_project_skeleton\neurips_tta_project_skeleton\outputs\checkpoints\cifar10\seed2\best.pt,cifar10,2776.8330078125,85.52788090705872,2,0.8125,0.1875,CIFAR-10
+0.8003,C:\Users\Du\Downloads\neurips_tta_project_skeleton\neurips_tta_project_skeleton\outputs\checkpoints\colored_mnist\seed0\best.pt,colored_mnist,162.40185546875,17.29720139503479,0,0.8971,0.10289999999999999,ColoredMNIST
+0.7979,C:\Users\Du\Downloads\neurips_tta_project_skeleton\neurips_tta_project_skeleton\outputs\checkpoints\colored_mnist\seed1\best.pt,colored_mnist,162.40185546875,16.426095724105835,1,0.906,0.09399999999999997,ColoredMNIST
+0.8017,C:\Users\Du\Downloads\neurips_tta_project_skeleton\neurips_tta_project_skeleton\outputs\checkpoints\colored_mnist\seed2\best.pt,colored_mnist,162.40185546875,16.343008279800415,2,0.898,0.10199999999999998,ColoredMNIST
+0.8715596330275229,C:\Users\Du\Downloads\neurips_tta_project_skeleton\neurips_tta_project_skeleton\outputs\checkpoints\waterbirds\seed0\best.pt,waterbirds,1712.47216796875,71.36600685119629,0,0.8950638591646531,0.10493614083534686,Waterbirds

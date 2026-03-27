@@ -1,0 +1,6 @@
+Run,Entropy Gap,MaxProb Gap,Gain A,Gain B,Sign Flip
+BN one-step seed0,0.0084,0.0000,-0.0018,0.0140,Yes
+BN one-step seed1,0.0327,0.0108,0.0140,0.0072,No
+BN one-step seed2,0.0037,0.0082,0.0002,0.0012,No
+Last-layer seed0,0.0084,0.0000,-0.0038,0.0090,Yes
+Reverse-order seed0,0.0084,0.0000,-0.0018,0.0140,Yes

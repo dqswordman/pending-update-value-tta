@@ -1,0 +1,13 @@
+Dataset,Score,Spearman,AUROC
+CIFAR-10-C Drifting,Proxy,0.083,0.576
+CIFAR-10-C Drifting,Entropy,0.162,0.720
+CIFAR-10-C Drifting,1 - MaxProb,0.183,0.717
+CIFAR-10-C Mixed,Proxy,0.081,0.606
+CIFAR-10-C Mixed,Entropy,0.288,0.706
+CIFAR-10-C Mixed,1 - MaxProb,0.306,0.706
+Waterbirds,Proxy,0.280,0.784
+Waterbirds,Entropy,0.246,0.739
+Waterbirds,1 - MaxProb,0.237,0.705
+CelebA,Proxy,0.101,0.569
+CelebA,Entropy,0.052,0.529
+CelebA,1 - MaxProb,0.048,0.532

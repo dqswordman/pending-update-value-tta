@@ -1,0 +1,7 @@
+Stream,Method,Preq. Acc.,Commit %,Harmful %
+Drifting,Source,66.88 $\pm$ 0.79,0.00,0.00
+Drifting,TENT,63.26 $\pm$ 3.92,100.00,40.83
+Drifting,Ours,66.60 $\pm$ 0.59,18.33,69.44
+Mixed,Source,63.85 $\pm$ 1.72,0.00,0.00
+Mixed,TENT,52.66 $\pm$ 4.75,100.00,47.92
+Mixed,Ours,62.05 $\pm$ 1.62,20.14,64.44

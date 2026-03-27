@@ -1,0 +1,63 @@
+study:
+  name: cifar10c_proxy_ablations
+
+paths:
+  data_root: data
+  source_checkpoint_pattern: outputs/checkpoints/cifar10/seed{seed}/best.pt
+
+seed: 0
+
+runtime:
+  batch_size: 256
+
+stream:
+  corruptions: [gaussian_noise, motion_blur, brightness, frost]
+  severities: [2, 3, 4]
+  mixed_batches: 24
+  drifting_corruptions: [gaussian_noise, brightness, frost]
+  drifting_severities: [1, 2, 3, 4]
+  windows_per_state: 1
+
+methods:
+  defaults:
+    lr: 0.0005
+    weight_decay: 0.0
+    steps: 1
+    analysis_split: 0.5
+    microbatch_size: 256
+    fisher_alpha: 0.0
+    consistency_weight: 1.0
+    entropy_weight: 0.25
+    anchor_weight: 0.5
+    tau_pos: 0.02
+    tau_neg: -0.02
+    split_count: 3
+    min_current_entropy: 0.55
+  entropy_gate:
+    entropy_threshold: 0.55
+  maxprob_gate:
+    maxprob_threshold: 0.82
+  random_gate:
+    budget_ratio: 0.05
+
+variants:
+  - name: ours_full
+    method: ours
+  - name: ours_no_consistency
+    method: ours
+    overrides:
+      consistency_weight: 0.0
+  - name: ours_no_entropy
+    method: ours
+    overrides:
+      entropy_weight: 0.0
+  - name: ours_no_anchor
+    method: ours
+    overrides:
+      anchor_weight: 0.0
+  - name: entropy_only
+    method: entropy_gate
+  - name: maxprob_only
+    method: maxprob_gate
+  - name: random_budget
+    method: random_gate

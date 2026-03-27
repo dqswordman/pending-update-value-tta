@@ -1,0 +1,48 @@
+study:
+  name: prequential_upgrade_main
+
+paths:
+  data_root: data
+  source_checkpoint_pattern: outputs/checkpoints/cifar10/seed{seed}/best.pt
+
+seeds: [0, 1, 2]
+
+runtime:
+  batch_size: 256
+
+stream:
+  corruptions: [gaussian_noise, motion_blur, brightness, frost, jpeg_compression, fog, contrast, elastic_transform]
+  severities: [2, 3, 4, 5]
+  mixed_batches: 48
+  drifting_corruptions: [gaussian_noise, motion_blur, brightness, frost]
+  drifting_severities: [1, 2, 3, 4, 5]
+  windows_per_state: 2
+
+methods:
+  names: [source, tent, eata, deyo, come, ours]
+  defaults:
+    lr: 0.0005
+    weight_decay: 0.0
+    steps: 1
+    analysis_split: 0.5
+    microbatch_size: 256
+    margin_e0: 0.4
+    d_margin: 0.05
+    fisher_alpha: 0.0005
+    margin: 0.5
+    plpd_threshold: 0.1
+    occlusion_size: 6
+    consistency_weight: 1.0
+    entropy_weight: 0.25
+    anchor_weight: 0.0
+    tau_pos: 0.002
+    tau_neg: -0.01
+    split_count: 2
+    reset_patience: 3
+    anchor_similarity_threshold: 0.6
+    anchor_confidence_threshold: 0.7
+  ours:
+    tau_pos: 0.02
+    tau_neg: -0.02
+    min_current_entropy: 0.55
+    split_count: 3

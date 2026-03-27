@@ -1,0 +1,7 @@
+Dataset,Method,Preq. Acc.,Worst-Group Acc.,Commit %
+CelebA,Entropy Gate,96.09,42.22,0.00
+CelebA,MaxProb Gate,96.09,42.22,0.00
+CelebA,Random Gate,96.09,42.22,0.00
+Waterbirds,Entropy Gate,89.51,60.44,0.00
+Waterbirds,MaxProb Gate,89.51,60.44,0.00
+Waterbirds,Random Gate,89.51,60.44,0.00

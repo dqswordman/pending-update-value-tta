@@ -1,0 +1,52 @@
+study:
+  name: separation_main
+
+paths:
+  data_root: data
+  source_checkpoint: outputs/checkpoints/colored_mnist/seed0/best.pt
+
+dataset:
+  colored_mnist:
+    train_correlation: 0.9
+    val_correlation: 0.8
+    test_correlation_a: 0.9
+    test_correlation_b: 0.1
+    label_noise: 0.25
+    color_noise: 0.02
+    test_color_noise_a: 0.15
+    test_color_noise_b: 0.02
+    seed: 0
+
+runtime:
+  batch_size: 32
+
+stream:
+  order: [0, 1, 0, 1]
+
+methods:
+  names: [source, tent, eata, deyo, come, ours]
+  defaults:
+    lr: 0.05
+    weight_decay: 0.0
+    steps: 5
+    analysis_split: 0.5
+    microbatch_size: 32
+    margin_e0: 0.4
+    d_margin: 0.05
+    fisher_alpha: 0.0
+    margin: 0.5
+    plpd_threshold: 0.05
+    occlusion_size: 4
+    consistency_weight: 1.0
+    entropy_weight: 1.0
+    anchor_weight: 0.0
+    tau_pos: 0.0
+    tau_neg: -0.01
+    split_count: 2
+    reset_patience: 3
+    anchor_similarity_threshold: 0.6
+    anchor_confidence_threshold: 0.7
+  ours:
+    tau_pos: 0.002
+    tau_neg: -0.002
+    split_count: 3

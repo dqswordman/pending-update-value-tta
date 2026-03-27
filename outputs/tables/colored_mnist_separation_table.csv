@@ -1,0 +1,3 @@
+Regime,Entropy Mean,MaxProb Mean,True Gain Mean,Beneficial %,Harmful %
+Regime A,0.4122,0.827368,-0.0018,13.10,13.74
+Regime B,0.4206,0.827387,0.0140,14.70,0.96

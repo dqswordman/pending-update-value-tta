@@ -1,0 +1,5 @@
+method,average_stream_accuracy,cumulative_error,average_stream_error,commit_ratio,harmful_update_rate,beneficial_update_precision,beneficial_update_recall,num_batches,num_commits,variant,seed,reset_ratio
+source,0.6617838541666666,2078,0.3382161458333333,0.0,0.0,0.0,0.0,24,0,source,0,0.0
+tent,0.72265625,1704,0.27734375,1.0,0.0833333333333333,0.125,1.0,24,24,tent,0,0.0
+ours,0.6878255208333334,1918,0.3121744791666666,0.0416666666666666,0.0,1.0,0.0909090909090909,24,1,ours_reset,0,0.20833333333333334
+ours,0.6617838541666666,2078,0.3382161458333333,0.0,0.0,0.0,0.0,24,0,ours_no_reset,0,0.0

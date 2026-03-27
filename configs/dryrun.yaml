@@ -1,0 +1,7 @@
+tasks:
+  colored_mnist_source: configs/colored_mnist_source.yaml
+  cifar10_source: configs/cifar10_source.yaml
+  waterbirds_source: configs/waterbirds_source.yaml
+  colored_mnist_eval: configs/colored_mnist_eval.yaml
+  cifar10c_smoke: configs/cifar10c_smoke.yaml
+  waterbirds_eval: configs/waterbirds_eval.yaml

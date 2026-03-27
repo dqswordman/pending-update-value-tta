@@ -1,0 +1,201 @@
+\documentclass[runningheads]{llncs}
+
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{url}
+
+\graphicspath{{../outputs/figures/}}
+
+\begin{document}
+
+\title{Reframing Online Test-Time Adaptation:\\From Current State Quality to Pending Update Value}
+\titlerunning{From State Quality to Update Value}
+
+\author{Wenzhang Du\inst{1}\thanks{Corresponding author: dqswordman@gmail.com}}
+\authorrunning{W. Du}
+\institute{Dept. of Computer Engineering, Mahanakorn University of Technology International College (MUTIC), Bangkok, Thailand\\
+\email{dqswordman@gmail.com}}
+
+\maketitle
+
+\begin{abstract}
+Most online test-time adaptation (TTA) methods manage a live model under drift by scoring the \emph{current prediction state} of the model, usually through confidence or entropy, and then treat that state score as if it already answered the intervention question. In deployment, however, the operational question is different: \emph{what is the value of applying the next update to the live model?} We therefore reframe online TTA around \emph{pending update intervention value}.
+
+We instantiate this view with a deliberately minimal method: one-step BN-only entropy minimization as the default candidate update, a split shadow proxy built from consistency gain and entropy drop, and an intervention-gated controller that decides whether to commit, skip, or reset. The method is not the main contribution by itself; it is a minimal executable vehicle for testing the action-centric thesis and for studying conservative update control under ongoing drift. We also validate the framing under a second, bounded last-layer one-step operator.
+
+The evidence supports the reframing more strongly than it supports the current proxy. On ColoredMNIST, a fixed-source separation experiment still exhibits matched current entropy but opposite one-step update value, and the sign flip persists under a last-layer operator. On CIFAR-10-C, the controller updates only 2.08\% of mixed-stream batches and 2.50\% of drifting-stream batches while reducing harmful updates to zero, but it does not beat the strongest average-accuracy baselines. Budget-matched entropy and max-probability gates are comparable on mixed streams and weaker on drifting streams. On Waterbirds and CelebA, the best average-accuracy action is often abstention: the controller matches the source model by making zero commits, while continual adaptation is usually harmful. Batch-level mechanism analyses sharpen the conclusion: the object shift from current state quality to update value is real, but the present proxy is conservative and incomplete.
+
+\keywords{test-time adaptation \and online adaptation \and intervention value \and prequential evaluation \and spurious correlations}
+\end{abstract}
+
+\section{Introduction}
+Online TTA asks a deployed model to keep changing itself after every batch, even though predictions are already being consumed. This turns deployment into an iterative control problem over a live model under distribution drift. The dominant pattern in that literature is to estimate the quality of the \emph{current state} of the model, usually through entropy or confidence, and then adapt when the state looks uncertain enough \cite{wang2021tent,niu2022efficient,lee2024entropy,zhang2025come}. This is useful, but it quietly conflates two different questions:
+\begin{enumerate}
+\item How good is the model's current prediction state on the present batch?
+\item What is the value of applying the \emph{next} update to the live model?
+\end{enumerate}
+The second question is the deployment question. A high-entropy batch does not imply that the next unsupervised update will help, and a low-entropy batch does not imply that the next update is useless or safe. At each step, the system is really making an intervention decision: whether to commit the next update, abstain, or revert to a safer state.
+
+This paper studies that distinction directly. Our thesis is that online TTA should be centered on \emph{pending update intervention value}, not current-state quality. The method we implement is intentionally modest: one-step BN-only entropy minimization supplies the default candidate update, while a lightweight controller chooses whether to commit the update, skip it, or reset to a safe state. The contribution is therefore a problem reframing plus a minimal executable instantiation.
+
+Our evidence spans four settings. First, synthetic separation on ColoredMNIST tests whether current-state scores can stay nearly matched while one-step update value changes sign. Second, CIFAR-10-C tests continual corruption streams under the prequential protocol, including budget-matched current-state gates and batch-level mechanism analyses. Third, Waterbirds and CelebA test real spurious-correlation streams where abstention can itself be the right intervention. Fourth, a second bounded last-layer update operator and an abrupt regime-switch stream probe whether the framing survives beyond the original BN-only setting. Extended tables, protocol-gap plots, reset diagnostics, and reproducibility details are provided in the separate supplementary document accompanying this paper.
+
+The empirical picture is asymmetric in a scientifically useful way. The reframing is strongly supported. The current proxy is not. ColoredMNIST supplies a clear existence proof that state quality and update value can diverge. CIFAR-10-C shows that sparse intervention can eliminate harmful updates, but also shows that the present proxy is not yet the best real-data estimator of true gain. Waterbirds and CelebA show that action-centricity includes abstention: sometimes the best intervention is no intervention at all.
+
+\section{Problem Setup: State Quality vs. Update Value}
+Let $\theta$ denote the current model parameters and $B=\{x_i\}_{i=1}^n$ the next unlabeled deployment batch. Existing TTA methods often compute a batch score
+\begin{equation}
+S_\theta(B) = \phi\big(\{p_\theta(y \mid x_i)\}_{i=1}^n\big),
+\end{equation}
+where $\phi$ is usually based on confidence or entropy. The operational object is different. Given an update operator $U$, the live model after intervention would be
+\begin{equation}
+\theta^+(B) = U(\theta, B).
+\end{equation}
+
+We define the \emph{pending update intervention value} of $B$ under $\theta$ as the counterfactual accuracy change induced by the next update on held-out data representative of the same local regime:
+\begin{equation}
+V_\theta(B) = \mathrm{Acc}(\theta^+(B), H(B)) - \mathrm{Acc}(\theta, H(B)).
+\end{equation}
+This quantity is not directly observable online, but it is the correct object for deciding whether to intervene.
+
+Our primary protocol is \emph{prequential} (deployment-faithful): predict each batch first, then allow adaptation to affect only future batches. We also report same-batch post-update accuracy for literature comparability, but no main claim in this paper relies on that easier protocol.
+
+\section{Minimal Method and Principle}
+\subsection{Default Candidate Update}
+The default candidate update is intentionally minimal: one gradient step of BN-only entropy minimization in the style of Tent \cite{wang2021tent}. This operator is not the thesis. It is a fixed intervention primitive that lets us ask whether the model should update at all.
+
+\subsection{Proxy for Update Value}
+For each batch, we draw several shadow splits. One half simulates the candidate unsupervised update. The other half estimates whether that update looks useful. The proxy averages three components:
+\begin{equation}
+\hat{V}(B) =
+\lambda_c \Delta_{\mathrm{cons}}(B) +
+\lambda_e \Delta_{\mathrm{ent}}(B) +
+\lambda_a \big(\Delta_{\mathrm{align}}(B) - \Delta_{\mathrm{drift}}(B)\big).
+\end{equation}
+Here $\Delta_{\mathrm{cons}}$ is consistency gain under weak perturbations, $\Delta_{\mathrm{ent}}$ is entropy drop on the shadow holdout, and the anchor term penalizes drift away from source prototypes.
+
+The final configuration keeps the same design principle but narrows the supported claim. The anchor weight is set to zero because the ablations show that the implemented anchor term hurts. More importantly, the real-data mechanism analyses show that the current proxy is conservative rather than complete: it can suppress harmful updates, but it does not dominate simple current-state statistics as a gain predictor on CIFAR-10-C.
+
+\subsection{Controller}
+The controller uses the proxy to choose among three actions:
+\begin{enumerate}
+\item \textbf{Commit}: apply the update if $\hat{V}(B) > \tau_+$ and the current-state guard does not block it.
+\item \textbf{Skip}: do nothing if the proxy is inconclusive.
+\item \textbf{Reset}: if the proxy stays negative for several batches, revert to a safe checkpoint.
+\end{enumerate}
+This interface is the embodiment of the paper's principle shift: the system is making an \emph{intervention decision}, not merely ranking states.
+
+\section{Formal Claim}
+\begin{proposition}
+Suppose there exist two deployment batches $B^+$ and $B^-$ such that a state-only score $S_\theta(B)$ takes the same value on both batches, but the update values satisfy $V_\theta(B^+) > 0 > V_\theta(B^-)$. Then no deterministic thresholding rule that depends only on $S_\theta(B)$ can choose the correct intervention on both batches.
+\end{proposition}
+
+\begin{proof}
+Any deterministic threshold rule over $S_\theta(B)$ must output the same decision on $B^+$ and $B^-$ because the score is identical. Since the correct actions differ when the update values have opposite signs, the rule must fail on at least one of the two batches.
+\end{proof}
+
+The proposition is intentionally simple. Its role is to formalize what the synthetic separation experiment must establish: if matched current-state scores coexist with opposite update values, then the intervention problem cannot be solved by thresholding a state-only statistic.
+
+\section{Main Experiments}
+\subsection{Setup}
+We evaluate one synthetic benchmark, one corruption benchmark, and two real spurious-correlation benchmarks. Source models were trained locally in a GPU-enabled environment. All online methods are compared in a shared local scaffold with common source checkpoints, matched streams, and a shared prequential evaluation protocol. This design gives controlled like-for-like comparisons, but the reported baseline numbers should be read as controlled local comparisons rather than as exact official reproductions.
+
+\paragraph{Benchmarks.}
+ColoredMNIST follows the standard spurious-color construction popularized by IRM \cite{arjovsky2019irm}. CIFAR-10-C uses the common-corruption benchmark of Hendrycks and Dietterich \cite{hendrycks2019benchmarking}. Waterbirds follows the spurious-correlation benchmark of Sagawa et al.\ \cite{sagawa2020investigation}. CelebA uses the Blond\_Hair versus Male group structure from the face-attribute dataset of Liu et al.\ \cite{liu2015faceattributes}.
+
+\paragraph{Baselines.}
+We report Source-only, TENT \cite{wang2021tent}, EATA \cite{niu2022efficient}, DeYO \cite{lee2024entropy}, COME \cite{zhang2025come}, and Ours. We also add entropy-gated, max-probability-gated, and random budget-matched controls. These controls are especially important on CIFAR-10-C because the controller commits on very few batches.
+
+\subsection{ColoredMNIST: A Direct Separation Between State Quality and Update Value}
+Figure~\ref{fig:separation} reports the core mechanism result. Under the one-step BN-only operator, the seed-0 fixed-source comparison yields an entropy gap of only 0.0084 and a max-probability gap of only 0.000019, yet the mean one-step holdout gain flips from $-0.0018$ to $+0.0140$. The sign flip also persists when the update operator is changed to a bounded last-layer one-step update. This is exactly the failure mode predicted by Proposition~1: current-state quality and pending update value are different objects.
+
+The synthetic robustness results are informative rather than uniformly clean. Reverse-order evaluation preserves the seed-0 separation, but the additional ColoredMNIST seeds do not all exhibit a strict sign flip under the same one-step configuration. We therefore treat ColoredMNIST as an \emph{existence proof} for the object shift, not as evidence that every synthetic draw yields equally strong separation.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{colored_mnist_separation.pdf}
+\caption{Fixed-source separation on ColoredMNIST. Two regimes have closely matched current entropy but opposite one-step update value under the same one-step operator.}
+\label{fig:separation}
+\end{figure}
+
+\subsection{CIFAR-10-C: Safer Interventions Under the Prequential Protocol}
+Table~\ref{tab:cifar-main} and Figure~\ref{fig:cifar-main} summarize the main three-seed prequential results. TENT achieves the best average accuracy on both streams: 72.54\% on mixed and 76.17\% on drifting. Our controller reaches 71.23\% on mixed and 74.99\% on drifting while committing on only 2.08\% and 2.50\% of batches, respectively, with harmful update rate reduced to zero in both cases. EATA is the closest sparse baseline, reaching 71.83\% and 75.35\% with 4.17\% and 2.50\% commit ratios.
+
+This is a real intervention effect, but not an algorithmic win. The same-budget controls in the supplementary material sharpen that point. On mixed streams, budget-matched entropy and max-probability gates are essentially tied with Ours. On drifting streams, Ours is stronger than the budget-matched current-state gates, but random budget matching is also competitive on average accuracy. The supported statement is therefore narrower: sparse intervention can be safer than dense adaptation, but the present proxy is not yet a uniformly better gain estimator than current-state heuristics.
+
+\begin{table}[t]
+\caption{CIFAR-10-C main prequential results over three source seeds. Same-batch accuracy is reported only for literature comparability.}
+\label{tab:cifar-main}
+\centering
+\resizebox{\textwidth}{!}{\input{../outputs/tables/cifar10c_main_table.tex}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{cifar10c_main.pdf}
+\caption{CIFAR-10-C under the deployment-faithful protocol. The controller stays in the sparse, zero-harm region, but the strongest average-accuracy baseline remains TENT.}
+\label{fig:cifar-main}
+\end{figure}
+
+\subsection{Waterbirds and CelebA: Action-Centricity Includes Abstention}
+We include two real spurious-correlation benchmarks rather than one. The result is consistent across both datasets at the level of average accuracy: abstention is often the correct action.
+
+On Waterbirds, Source and Ours are identical at 89.51\% average accuracy and 60.44\% worst-group accuracy because the controller makes zero commits. Dense adaptation collapses badly: TENT falls to 76.23\% average accuracy and 26.48\% worst-group accuracy, while the other continual baselines behave similarly. On CelebA, Source, DeYO, and Ours all remain at 96.09\% average accuracy, with Ours again making zero commits. TENT reduces worst-group accuracy from 42.22\% to 34.44\%. EATA makes one commit, lowers average accuracy slightly, and improves worst-group accuracy to 48.33\%. This is an informative edge case: a single adaptation can help a minority group without becoming a generally better online intervention strategy.
+
+\begin{table}[t]
+\caption{Real spurious-correlation benchmarks. Across both datasets, the best average-accuracy action is often to abstain from updating.}
+\label{tab:spurious-main}
+\centering
+\resizebox{\textwidth}{!}{\input{../outputs/tables/spurious_main_table.tex}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{spurious_main.pdf}
+\caption{Waterbirds and CelebA under the prequential protocol. Waterbirds strongly penalizes adaptation. CelebA also favors abstention on average accuracy, though one sparse EATA update improves worst-group accuracy.}
+\label{fig:spurious-main}
+\end{figure}
+
+\section{Mechanism Validation}
+The mechanism analyses make the paper's conclusion sharper. Figure~\ref{fig:mechanism} summarizes beneficial-versus-harmful AUROC and correlation with true one-step gain for three scores evaluated on the same batches: our update-value proxy, current entropy, and $1-\text{max-probability}$.
+
+The object shift is clearly real. Waterbirds and CelebA both show nontrivial separation between helpful and harmful batches, and on those spurious benchmarks the proxy is modestly better than the current-state scores (Waterbirds AUROC 0.784 vs.\ 0.739 and 0.705; CelebA 0.569 vs.\ 0.529 and 0.532). CIFAR-10-C is more sobering. There, current entropy and $1-\text{max-probability}$ correlate with true gain more strongly than the present proxy, and their AUROC is higher as well. That is exactly why this paper should not be read as ``our score wins.'' The supported statement is: the intervention object is real, and the current minimal proxy only partially tracks it.
+
+The second operator validation reinforces that interpretation. Under a bounded last-layer one-step update, the seed-0 synthetic sign flip still appears. The distinction is therefore not a BN-only artifact. On CIFAR-10-C, however, the last-layer operator is harmful: Source outperforms both last-layer TENT and last-layer Ours. This again supports the reframing more strongly than the current algorithm.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{mechanism_auroc.pdf}
+\caption{Batch-level mechanism evidence from the controller's candidate analyses. The object shift is real, but the current proxy is only partially successful: it helps most on the spurious benchmarks and is weaker than entropy/max-probability on CIFAR-10-C.}
+\label{fig:mechanism}
+\end{figure}
+
+\section{Related Work}
+Entropy minimization is the central primitive in fully test-time adaptation \cite{wang2021tent}. Later work modifies this recipe through sample filtering, regularization, or alternative uncertainty surrogates, including EATA \cite{niu2022efficient}, DeYO \cite{lee2024entropy}, COME \cite{zhang2025come}, and SAR \cite{niu2023stable}. Continual variants such as CoTTA \cite{wang2022cotta} and NOTE \cite{gong2022note} focus on long-horizon drift, temporal correlation, and catastrophic forgetting. These methods remain closest to our empirical setting, but they still largely treat current-state entropy, pseudo-label reliability, or update stability as the object to be monitored.
+
+Recent work has also become more explicit about reliability, monitoring, and decision support. TTAB argues that perceived TTA gains can change substantially under more careful evaluation protocols and tuning assumptions \cite{zhao2023pitfalls}. Agreement-on-the-line work shows that TTA can strengthen label-free agreement-versus-accuracy relations and support unlabeled model evaluation and selection \cite{kim2024agl}. Monitoring Risks in Test-Time Adaptation pairs online TTA with confidence-sequence-based risk alerts for deciding when performance has degraded too far \cite{schirmer2025monitoring}. Monitoring-style approaches such as A Simple Signal for Domain Shift \cite{chakrabarty2023signal} use feature drift to trigger resets in continual settings, while protected adaptation methods such as online entropy matching \cite{bar2024protected} explicitly guard adaptation through distributional monitoring. These papers are close neighbors because they also treat deployment as an iterative control problem rather than a single update step.
+
+Reset has likewise become a first-class control primitive in long-horizon TTA. Recent work on adaptive selective reset explicitly studies when and where a continually adapting system should reset to mitigate collapse \cite{lim2026reset}. Our paper differs from all of these lines in the object it asks the system to estimate: not whether the current batch looks shifted, uncertain, or collapse-prone in isolation, but whether the \emph{next update} is worth applying.
+
+Our empirical setting also intersects work on corruption robustness \cite{hendrycks2019benchmarking}, spurious correlations \cite{sagawa2020investigation}, and synthetic invariant-learning benchmarks \cite{arjovsky2019irm}. CelebA extends the real spurious evidence beyond Waterbirds \cite{liu2015faceattributes}. In these benchmarks, our contribution is not a new robustness benchmark in itself, but a shift in what the adaptation controller should regard as the decision object.
+
+\section{Limitations}
+This study still has clear limitations. First, the paper is more convincing as a principle-shift paper than as a final algorithm paper. On CIFAR-10-C, the current proxy does not outperform simple current-state scores as a gain predictor, and it does not win the average-accuracy leaderboard. Second, the baselines are reported from a common local scaffold rather than exact official reproductions. Third, the synthetic separation is strongest as an existence proof: the seed-0 sign flip is clear and survives the second operator, but the additional ColoredMNIST seeds are weaker. Fourth, the budget-matched current-state controls on drifting CIFAR-10-C are only approximately matched because a single global threshold cannot always realize an exact one-commit budget. Fifth, the reset evidence is positive but narrow: on one abrupt regime-switch stream, resets improve over no-reset behavior, but TENT still has the best average accuracy there.
+
+\section{Conclusion}
+The main claim of this paper is conceptual and empirical rather than leaderboard-driven. Online TTA should not treat current prediction confidence as if it already answered the intervention question. The relevant object is the value of the \emph{pending update}. More broadly, online TTA is an iterative update-control problem under drift: each arriving batch asks whether to intervene, how aggressively to intervene, and when abstention or reset is safer. Our evidence supports that reframing in four ways. First, synthetic experiments still exhibit matched current-state scores with opposite one-step update value, and that separation survives a second operator. Second, on CIFAR-10-C, sparse intervention can eliminate harmful updates while staying competitive with strong baselines, but the present proxy is not yet the strongest gain estimator we observed on real data. Third, on Waterbirds and CelebA, the best average-accuracy intervention is often to abstain entirely. Fourth, reset can matter under abrupt regime shifts, though the evidence is still limited. This is not a ``new score wins'' paper. Instead, it argues that the intervention question is real, and that the community should stop substituting current state quality for update value.
+
+\paragraph{Supplementary Material.}
+A separate supplementary document accompanies this paper and is intended for later online hosting with the final publication package. The accompanying open-source repository, including code, configurations, processed outputs, manuscript sources, and the separate supplement PDF, is available at \url{https://github.com/dqswordman/pending-update-value-tta}. Raw datasets, pretrained checkpoints, and third-party baseline repositories are not redistributed there. The supplement contains extended tables, protocol-gap plots, budget-matched controls, reset diagnostics, and reproducibility details.
+
+\paragraph{Disclosure of Interests.}
+The author declares no competing interests.
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+
+\end{document}

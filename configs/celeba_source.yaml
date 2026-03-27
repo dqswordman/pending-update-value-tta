@@ -1,0 +1,26 @@
+seed: 0
+
+paths:
+  data_root: data
+  checkpoint_root: outputs/checkpoints
+
+dataset:
+  name: celeba
+  pretrained: true
+  image_size: 224
+  label_attr: Blond_Hair
+  spurious_attr: Male
+
+training:
+  epochs: 3
+  batch_size: 128
+  eval_batch_size: 256
+  num_workers: 4
+  amp: true
+  scheduler: cosine
+  fisher_batches: 6
+
+optimizer:
+  name: adamw
+  lr: 0.0003
+  weight_decay: 0.0001

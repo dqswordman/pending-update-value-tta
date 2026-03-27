@@ -1,0 +1,15 @@
+Stream,Variant,Preq. Acc.,Commit %,Harmful %,Beneficial Precision %,Commits
+Drifting,Entropy-only,77.08,50.00,0.00,33.33,6.0
+Drifting,MaxProb-only,77.83,75.00,0.00,44.44,9.0
+Drifting,Ours (full),70.48,0.00,0.00,0.00,0.0
+Drifting,w/o anchor,74.51,8.33,0.00,100.00,1.0
+Drifting,w/o consistency,70.48,0.00,0.00,0.00,0.0
+Drifting,w/o entropy,70.48,0.00,0.00,0.00,0.0
+Drifting,Random,70.48,0.00,0.00,0.00,0.0
+Mixed,Entropy-only,72.69,79.17,15.79,21.05,19.0
+Mixed,MaxProb-only,72.71,83.33,5.00,5.00,20.0
+Mixed,Ours (full),68.83,4.17,0.00,100.00,1.0
+Mixed,w/o anchor,68.83,4.17,0.00,100.00,1.0
+Mixed,w/o consistency,58.43,0.00,0.00,0.00,0.0
+Mixed,w/o entropy,68.83,4.17,0.00,100.00,1.0
+Mixed,Random,62.58,4.17,0.00,100.00,1.0

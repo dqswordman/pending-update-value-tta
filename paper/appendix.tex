@@ -1,0 +1,151 @@
+\section{Supplementary Material}
+
+\subsection{Implementation Details}
+All experiments were executed in the local \texttt{yolo\_py39\_cuda128} environment with GPU acceleration enabled. The implementation supports two update operators:
+\begin{enumerate}
+\item \textbf{Default operator}: one-step BN-only entropy minimization.
+\item \textbf{Validation operator}: one-step bounded last-layer entropy minimization with source anchoring.
+\end{enumerate}
+Every online evaluation reports prequential accuracy. Same-batch post-update accuracy is retained only as a secondary comparison.
+
+\subsection{Source Models}
+Table~\ref{tab:source-models} lists the source checkpoints used in this study, including the additional CIFAR-10 seed and the CelebA source model.
+
+\begin{table}[t]
+\caption{Source-model summaries used by all downstream online experiments.}
+\label{tab:source-models}
+\centering
+{\footnotesize\input{../outputs/tables/source_model_table.tex}}
+\end{table}
+
+\subsection{ColoredMNIST Robustness}
+Table~\ref{tab:colored-stream} reports the one-step stream summary averaged over three ColoredMNIST seeds. Table~\ref{tab:colored-separation} gives the seed-0 fixed-source separation used in the main text, and Table~\ref{tab:colored-robustness} summarizes the additional seeds, reverse-order stream, and last-layer validation.
+
+\begin{table}[t]
+\caption{ColoredMNIST one-step stream results averaged over three seeds.}
+\label{tab:colored-stream}
+\centering
+{\footnotesize\input{../outputs/tables/colored_mnist_stream_table.tex}}
+\end{table}
+
+\begin{table}[t]
+\caption{Seed-0 fixed-source separation on ColoredMNIST.}
+\label{tab:colored-separation}
+\centering
+{\footnotesize\input{../outputs/tables/colored_mnist_separation_table.tex}}
+\end{table}
+
+\begin{table}[t]
+\caption{Synthetic robustness across additional seeds, reverse-order evaluation, and the bounded last-layer operator.}
+\label{tab:colored-robustness}
+\centering
+{\footnotesize\input{../outputs/tables/colored_mnist_robustness_table.tex}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{colored_mnist_robustness.pdf}
+\caption{Synthetic robustness summary. The seed-0 separation is the clearest existence proof; the additional seeds are weaker, while the last-layer operator still preserves the sign flip.}
+\label{fig:colored-robustness}
+\end{figure}
+
+\subsection{CIFAR-10-C Diagnostics}
+Figure~\ref{fig:cifar-gap} compares prequential and same-batch accuracy. Figure~\ref{fig:cifar-budget} shows the budget-matched controls. Figure~\ref{fig:cifar-ablation} and Table~\ref{tab:cifar-ablation} report the updated proxy ablations from the corrected implementation. Tables~\ref{tab:cifar-budget}, \ref{tab:cifar-lastlayer}, and \ref{tab:oracle-regret} summarize the budget-matched controls, the second-operator validation, and hindsight-oracle regret, respectively.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{cifar10c_protocol_gap.pdf}
+\caption{Prequential versus same-batch accuracy on CIFAR-10-C. Same-batch evaluation remains slightly more favorable, but the paper's claims rely only on the prequential protocol.}
+\label{fig:cifar-gap}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{cifar10c_budget.pdf}
+\caption{Budget-matched CIFAR-10-C controls. On mixed streams, entropy and max-probability gates are essentially tied with Ours at the same update budget. On drifting streams, Ours is stronger than the current-state gates, but random budget matching remains competitive.}
+\label{fig:cifar-budget}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{cifar10c_ablation.pdf}
+\caption{CIFAR-10-C ablations. The anchor term again hurts in this implementation, which is why the final main configuration keeps the anchor weight at zero.}
+\label{fig:cifar-ablation}
+\end{figure}
+
+\begin{table}[t]
+\caption{CIFAR-10-C budget-matched controls.}
+\label{tab:cifar-budget}
+\centering
+\resizebox{\textwidth}{!}{\input{../outputs/tables/cifar10c_budget_table.tex}}
+\end{table}
+
+\begin{table}[t]
+\caption{CIFAR-10-C proxy ablations after the implementation fixes.}
+\label{tab:cifar-ablation}
+\centering
+\resizebox{\textwidth}{!}{\input{../outputs/tables/cifar10c_ablation_table.tex}}
+\end{table}
+
+\begin{table}[t]
+\caption{CIFAR-10-C validation under the bounded last-layer operator.}
+\label{tab:cifar-lastlayer}
+\centering
+\resizebox{\textwidth}{!}{\input{../outputs/tables/cifar10c_lastlayer_table.tex}}
+\end{table}
+
+\begin{table}[t]
+\caption{Average hindsight-oracle regret. Source-only is omitted because it does not instantiate a candidate update value.}
+\label{tab:oracle-regret}
+\centering
+{\footnotesize\input{../outputs/tables/oracle_regret_table.tex}}
+\end{table}
+
+\subsection{Real Spurious Diagnostics}
+Table~\ref{tab:spurious-budget} reports the budget-matched spurious controls. In both Waterbirds and CelebA, matching the controller's zero-commit budget collapses the heuristic gates back to Source. Table~\ref{tab:mechanism} gives the batch-level gain correlation and AUROC summary corresponding to the mechanism figure in the main paper.
+
+\begin{table}[t]
+\caption{Budget-matched controls on Waterbirds and CelebA. At zero budget, all heuristic gates collapse back to Source.}
+\label{tab:spurious-budget}
+\centering
+\resizebox{\textwidth}{!}{\input{../outputs/tables/spurious_budget_table.tex}}
+\end{table}
+
+\begin{table}[t]
+\caption{Batch-level mechanism summary for Ours. The table shows correlation with true one-step gain and beneficial-versus-harmful AUROC for the proxy, entropy, and $1-\text{max-probability}$.}
+\label{tab:mechanism}
+\centering
+\resizebox{\textwidth}{!}{\input{../outputs/tables/mechanism_table.tex}}
+\end{table}
+
+\subsection{Reset Validation}
+Figure~\ref{fig:reset} and Table~\ref{tab:reset} report the abrupt regime-switch experiment. The result is modest but real: resets trigger, and the reset-enabled controller improves over the no-reset variant and over Source on this stream, although TENT still has the best average accuracy.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{regime_switch_reset.pdf}
+\caption{Abrupt regime-switch validation. The reset-enabled controller triggers multiple resets and improves over the no-reset variant, but the evidence is still narrow and does not overturn the broader limitations.}
+\label{fig:reset}
+\end{figure}
+
+\begin{table}[t]
+\caption{Abrupt regime-switch reset validation.}
+\label{tab:reset}
+\centering
+\resizebox{\textwidth}{!}{\input{../outputs/tables/cifar10c_regime_switch_table.tex}}
+\end{table}
+
+\subsection{Reproducibility and Compute Statement}
+The repository contains all configuration files, generated CSV summaries, tables, figures, manuscript sources, and top-level audit documents needed to reproduce the reported results. The final statements in \texttt{RESULTS\_SUMMARY.md} and \texttt{FINAL\_CLAIMS.md} are synchronized to the actual outputs rather than to intended goals.
+
+Table~\ref{tab:compute} reports measured source-training runtime and peak memory from the logged summaries. We did not perform a full wall-clock audit for every online evaluation script, so the compute statement is exact for source training and descriptive for the downstream evaluations.
+
+\begin{table}[t]
+\caption{Measured source-training compute.}
+\label{tab:compute}
+\centering
+\resizebox{\textwidth}{!}{\input{../outputs/tables/compute_table.tex}}
+\end{table}
+
+\subsection{Residual Risks}
+Three residual risks remain in the present study. First, the current proxy is still not the final answer; on CIFAR-10-C, current-state statistics correlate with true gain more strongly than the proxy. Second, the baseline numbers remain controlled common-scaffold comparisons rather than exact official reproductions. Third, the reset and second-operator validations are still narrow. They support the paper's reframing, but they do not yet constitute a broad final-method claim.

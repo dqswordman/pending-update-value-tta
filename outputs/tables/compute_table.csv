@@ -1,0 +1,5 @@
+Dataset,Seeds,Mean Runtime (s),Mean Peak Mem. (MB)
+CelebA,1,403.4,3124.2
+CIFAR-10,3,81.6,2776.8
+ColoredMNIST,3,16.7,162.4
+Waterbirds,1,71.4,1712.5

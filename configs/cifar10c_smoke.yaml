@@ -1,0 +1,40 @@
+study:
+  name: prequential_smoke
+
+paths:
+  data_root: data
+  source_checkpoint_pattern: outputs/checkpoints/cifar10/seed{seed}/best.pt
+
+seeds: [0]
+
+runtime:
+  batch_size: 128
+
+stream:
+  corruptions: [gaussian_noise, brightness]
+  severities: [3]
+  mixed_batches: 4
+  drifting_corruptions: [gaussian_noise, brightness]
+  drifting_severities: [2, 3]
+  windows_per_state: 1
+
+methods:
+  names: [source, tent, ours]
+  defaults:
+    lr: 0.0005
+    weight_decay: 0.0
+    steps: 1
+    analysis_split: 0.5
+    microbatch_size: 128
+    fisher_alpha: 0.0
+    consistency_weight: 1.0
+    entropy_weight: 0.25
+    anchor_weight: 0.5
+    tau_pos: 0.0
+    tau_neg: -0.005
+    split_count: 2
+    reset_patience: 2
+  ours:
+    tau_pos: 0.02
+    tau_neg: -0.02
+    min_current_entropy: 0.55

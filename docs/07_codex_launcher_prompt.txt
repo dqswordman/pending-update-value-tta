@@ -1,0 +1,25 @@
+Start by reading these local files in order:
+1. docs/04_postrun_assessment_and_next_steps.md
+2. docs/05_download_manifest.md
+3. docs/06_codex_upgrade_prompt.md
+4. FINAL_CLAIMS.md
+5. RESULTS_SUMMARY.md
+6. RUN_LOG.md
+7. paper/main.tex
+
+You are not starting a fresh project. You are continuing an existing research repo.
+
+Your task is to upgrade the repository from “idea validated but experimentally incomplete” to the strongest professionally defensible NeurIPS-style submission possible under single-GPU constraints.
+
+Treat docs/06_codex_upgrade_prompt.md as the binding execution spec.
+
+Operational requirements:
+- First reproduce the current main results before changing claims.
+- Then audit local datasets and external repos.
+- Then fill the missing experimental gaps in the required order.
+- Do not depend on flaky online dataset downloads during the main run if local raw files are already present.
+- Do not fabricate numbers or write the paper ahead of the evidence.
+- Keep FINAL_CLAIMS.md, RESULTS_SUMMARY.md, and RUN_LOG.md synchronized with the actual outputs.
+- Regenerate tables, figures, and the paper PDF before stopping.
+
+You should stop only when the code, outputs, manuscript, and audit files are mutually consistent.
