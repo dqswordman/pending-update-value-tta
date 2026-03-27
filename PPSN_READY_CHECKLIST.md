@@ -35,6 +35,7 @@ Last updated: 2026-03-27 09:54:55 +08:00
 - [x] `REBUTTAL_NOTES.md` exists
 - [x] `docs/10_ppsn_switch_checklist.md` exists
 - [x] `RUN_LOG.md` records the PPSN packaging pass
+- [x] Public GitHub repository is available at `https://github.com/dqswordman/pending-update-value-tta`
 
 ## Build artifacts
 

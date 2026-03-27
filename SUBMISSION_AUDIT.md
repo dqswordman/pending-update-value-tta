@@ -213,7 +213,7 @@ This matches the PPSN guidance and avoids inventing a DOI.
 
 ## Open-source repository status
 
-- Public repository prepared for release:
+- Public repository published:
   - `https://github.com/dqswordman/pending-update-value-tta`
 - Repository materials organized for public use:
   - public release PDFs in `paper/releases/`
