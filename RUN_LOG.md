@@ -369,7 +369,7 @@ Last updated: 2026-03-26 21:31:39 +07:00
 - Added manuscript paragraphs before references:
   - `Supplementary Material`
   - `Disclosure of Interests`
-- Added publisher-facing AI-use disclosure to the manuscript
+- Added and later simplified the manuscript disclosure paragraph to a conflict-of-interest statement
 - Kept all scientific claims synchronized with:
   - `RESULTS_SUMMARY.md`
   - `FINAL_CLAIMS.md`
